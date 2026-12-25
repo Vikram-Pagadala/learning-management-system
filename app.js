@@ -84,18 +84,66 @@ function renderRegistry() {
     const action=make('td');action.append(btn);
     row.append(make('td',learner(e.learnerId).name),make('td',course(e.courseId).title),status,make('td',val+'%'),action);
     registry.append(row);
-    btn.addEventListener('click',()=>{selected=key(e);renderLessons();$('selected-enrollment').focus();});
+    btn.addEventListener('click',()=>{selected=key(e);renderLessons();renderQuiz();renderPlans();$('selected-enrollment').focus();});
   });
 }
-function render(){renderMetrics();renderLessons();renderRegistry();}
+function active(){return state.enrollments.find(e=>key(e)===selected);}
+function emptyRow(table,span,detail){const row=make('tr'),cell=make('td',detail);cell.colSpan=span;row.append(cell);table.append(row);}
+function renderQuiz() {
+  const e=active(), q=$('questions');q.replaceChildren();$('quiz-feedback').textContent='';
+  const submit=$('quiz-form').querySelector('button[type=submit]');
+  submit.disabled=!e;
+  if(!e){q.append(make('p','Choose an enrollment first.'));return;}
+  q.append(make('p',learner(e.learnerId).name+' · '+course(e.courseId).title,'active-context'));
+  lms.quizzes[e.courseId].forEach((item,i)=>{
+    const box=make('fieldset');box.append(make('legend',String(i+1)+'. '+item.question));
+    item.options.forEach((answer,j)=>{const input=make('input'),label=make('label',null,'quiz-option');input.type='radio';input.name='q'+i;input.value=String(j);input.required=true;label.append(input,make('span',answer));box.append(label);});
+    q.append(box);
+  });
+}
+function renderPlans(){
+  const e=active(),planList=$('plans'),submit=$('plan-form').querySelector('button[type=submit]');
+  submit.disabled=!e;planList.replaceChildren();
+  const current=(state.plans??[]).find(p=>e&&p.learnerId===e.learnerId&&p.courseId===e.courseId);
+  $('study-date').value=current?.next||new Date().toISOString().slice(0,10);
+  $('interval').value=String(current?.interval||7);
+  const today=new Date().toISOString().slice(0,10);
+  if(!state.plans?.length){planList.append(make('li','No study plans configured.'));return;}
+  state.plans.forEach(p=>{
+    const li=make('li'),title=learner(p.learnerId).name+' · '+course(p.courseId).title;
+    li.append(make('strong',title),make('span','Next '+p.next+' · repeats every '+p.interval+' days'));
+    if(p.next<=today){const b=make('button','Record due study session','secondary');b.type='button';b.addEventListener('click',()=>{try{update(lms.recordStudy(state,p.learnerId,p.courseId,today),'Study session recorded.');$('study-date').focus();}catch(err){notice(err.message,true);}});li.append(b);}
+    else li.append(make('span','Not due yet'));
+    planList.append(li);
+  });
+}
+function renderReports(){
+  const results=$('result-rows');results.replaceChildren();
+  const attempts=[...(state.attempts??[])].reverse();
+  if(!attempts.length)emptyRow(results,4,'No knowledge checks submitted yet.');
+  attempts.forEach(a=>{const row=make('tr');row.append(make('td',learner(a.learnerId).name),make('td',course(a.courseId).title),make('td',a.score+'/'+lms.quizzes[a.courseId].length+' ('+Math.round(100*a.score/lms.quizzes[a.courseId].length)+'%)'),make('td',a.at));results.append(row);});
+  const history=$('history');history.replaceChildren();const events=[...(state.history??[])].reverse();
+  if(!events.length)emptyRow(history,4,'No new activity recorded yet.');
+  events.forEach(h=>{const row=make('tr');row.append(make('td',h.at),make('td',learner(h.learnerId).name+' / '+course(h.courseId).title),make('td',h.kind),make('td',h.detail));history.append(row);});
+}
+function render(){renderMetrics();renderLessons();renderRegistry();renderQuiz();renderPlans();renderReports();}
 $('enroll-form').addEventListener('submit',e=>{
   e.preventDefault();
   const learnerId=$('new-learner').value,courseId=$('new-course').value;
   try { const next=lms.enroll(state,learnerId,courseId);selected=learnerId+':'+courseId;update(next,'Learner enrolled successfully.'); }
   catch(err){notice(err.message,true);}
 });
-$('selected-enrollment').addEventListener('change',e=>{selected=e.target.value;renderLessons();$('selected-enrollment').focus();});
+$('selected-enrollment').addEventListener('change',e=>{selected=e.target.value;renderLessons();renderQuiz();renderPlans();$('selected-enrollment').focus();});
 $('filter').addEventListener('input',renderRegistry);
 $('reset').addEventListener('click',()=>{if(window.confirm('Reset all local demo progress and enrollments?')){selected='';$('filter').value='';update(lms.seed(),'Demo reset to sample data.');}});
+$('quiz-form').addEventListener('submit',event=>{
+  event.preventDefault();const e=active();if(!e){notice('Choose an enrollment first.',true);return;}
+  const form=new FormData($('quiz-form')),answers=lms.quizzes[e.courseId].map((_,i)=>form.get('q'+i)!==null?Number(form.get('q'+i)):-1);
+  try{const next=lms.submitQuiz(state,e.learnerId,e.courseId,answers);const attempt=next.attempts.at(-1);update(next,'Knowledge check scored: '+attempt.score+'/'+answers.length+'.');
+     $('quiz-feedback').textContent='Score: '+attempt.score+'/'+answers.length+'. Review answers: '+lms.quizzes[e.courseId].map((q,i)=>(i+1)+'. '+q.options[q.answer]).join(' · ');
+  }catch(err){notice(err.message,true);}
+});
+$('plan-form').addEventListener('submit',event=>{event.preventDefault();const e=active();if(!e){notice('Choose an enrollment first.',true);return;}try{update(lms.setPlan(state,e.learnerId,e.courseId,$('study-date').value,Number($('interval').value)),'Study plan saved.');}catch(err){notice(err.message,true);}});
+$('export').addEventListener('click',()=>{const blob=new Blob([lms.csv(state,$('filter').value)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=make('a');a.href=url;a.download='coursenest-progress.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);notice('Filtered synthetic report exported.');});
 renderStaticLists();
 render();

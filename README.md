@@ -1,4 +1,6 @@
-# Learning Studio — Learning Management System
+# CourseNest — Learning Management System
+
+![CourseNest logo](logo.svg)
 
 A responsive, browser-only LMS demonstration built with HTML, CSS and JavaScript. It uses a fictional learner and course directory and stores demo enrollments in local browser storage. No server, framework, authentication, or external tracking is used.
 
@@ -12,6 +14,23 @@ A responsive, browser-only LMS demonstration built with HTML, CSS and JavaScript
 - Local persistence and a confirmed reset to the sample dataset.
 - Responsive design and semantic forms, keyboard controls, visible focus, and status messages.
 
+## Ten core workflows
+
+| Workflow | Implemented action |
+|---|---|
+| Dashboard | Aggregate learner/course and completion metrics |
+| Course catalog | Browse four synthetic course outlines |
+| Learner directory | Browse fictional learners and their study tracks |
+| Enroll learners | Create validated unique enrollments |
+| Lesson completion | Toggle lessons and update progress, including reopening |
+| Knowledge checks | Submit three fixed practice questions per course for instant scoring and answers |
+| Quiz results | Review prior attempts and scores in local history |
+| Study plans | Schedule recurring 7/14/30-day sessions; manually record due study and update next date |
+| Enrollment registry | Search learners/courses and open their enrollment |
+| Learning reports | Export filtered progress and quiz summary CSV, review activity history |
+
+Secondary features include a confirmed demo reset, local storage and corrupt-state handling. Existing v1 enrollment records migrate on load without data loss; quiz attempts and new activity start empty. Study schedules do not send reminders or run in the background. Recording a due session advances the next study date by the selected interval from the current UTC date, skipping missed occurrences. Quiz answers are public in source and are illustrative, not credentialed exams.
+
 ## Try locally
 
 Start a local static server from this directory:
@@ -20,7 +39,7 @@ Start a local static server from this directory:
 python -m http.server 8000
 ```
 
-Open http://localhost:8000/ in a browser. No build step or npm installation is required. Use Learning Studio's enrollment form to add a learner to a course, tick lesson boxes, and observe the metrics. Refresh to verify persistence; use **Reset demo** to return to the fictional initial dataset. If local storage is unavailable, changes persist only for the current page session.
+Open http://localhost:8000/ in a browser. No build step or npm installation is required. Use CourseNest's enrollment form to add a learner to a course, tick lesson boxes, and observe the metrics. Refresh to verify persistence; use **Reset demo** to return to the fictional initial dataset. If local storage is unavailable, changes persist only for the current page session.
 
 ## Architecture
 
@@ -46,9 +65,9 @@ For deployment, configure GitHub Pages to serve the root of the default branch. 
 
 ## Scope and limitations
 
-This is an original educational reference prototype, not an LMS for real academic records. It does not provide backend storage, user accounts, access control, certificates, actual educational content or multi-user synchronization. The browser's local storage is not encrypted and should contain only demo records. All sample names and progress values are fictional.
+This is an original educational reference prototype, not an LMS for real academic records. It does not provide backend storage, user accounts, access control, certificates, a full course-content library or multi-user synchronization. Basic practice questions are local and not secure examinations. The browser's local storage is not encrypted and should contain only demo records. All sample names and progress values are fictional.
 
-Feedback and feature ideas are welcome in GitHub Discussions. Actual bugs can be reported using Issues. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Ideas for future enhancements include import validation, accessibility testing, richer analytics and offline documentation.
+Feedback and feature ideas are welcome in GitHub Discussions. Actual bugs can be reported using Issues. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Future enhancements could include import validation, accessibility test automation, richer analytics and offline documentation.
 
 ## License
 
