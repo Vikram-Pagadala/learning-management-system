@@ -1,9 +1,7 @@
-## What changed and why?
+## Summary
 
-## Test results
-- [ ] Node tests pass (`node --test`).
-- [ ] Relevant live-browser and mobile/keyboard flows checked where possible.
-- [ ] Docs updated as needed.
-- [ ] Only fictional records; no personal data, secrets, real transactions, or production claims.
+## How tested
 
-Link any relevant Discussion or Issue.
+- [ ] Ran model tests
+- [ ] Checked affected browser flow, if applicable
+- [ ] No real learner data or secrets
