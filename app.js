@@ -41,6 +41,23 @@ function renderMetrics() {
     box.append(make('span',title),make('strong',value),make('small',detail)); return box;
   }));
 }
+function renderInsights(){
+ const value=lms.dashboardCharts(state);
+ const bars=(rows,total)=>rows.map((row,index)=>{
+  const item=make('div',null,'chart-row');item.append(make('span',row.label));
+  const track=make('div',null,'chart-track'),fill=make('i',null,'tone-'+index);
+  track.setAttribute('aria-hidden','true');fill.style.width=(total?row.value/total*100:0)+'%';track.append(fill);item.append(track,make('strong',row.value));return item;
+ });
+ const card=(title,subtitle,rows,total,empty)=>{
+  const item=make('article',null,'insight-card');item.append(make('h3',title),make('p',subtitle));
+  if(total)item.append(...bars(rows,total));else item.append(make('p',empty,'chart-empty'));return item;
+ };
+ const enrolled=state.enrollments.length,lessons=value.lessons;
+ $('learning-insights').replaceChildren(
+ card('Enrollment journey','All sample enrollments',value.enrollmentGroups,enrolled,'No enrollment records.'),
+ card('Course enrollment mix','Enrollment counts per course',value.courseCounts,enrolled,'No enrollment records.'),
+ card('Lesson completion',lessons.done+' of '+lessons.total+' assigned lessons completed',[{label:'Completed',value:lessons.done},{label:'Remaining',value:lessons.remaining}],lessons.total,'No assigned lessons.'));
+}
 function renderStaticLists() {
   options($('new-learner'),lms.learners.map(l => [l.id,l.name]));
   options($('new-course'),lms.courses.map(c => [c.id,c.title]));
@@ -126,7 +143,7 @@ function renderReports(){
   if(!events.length)emptyRow(history,4,'No new activity recorded yet.');
   events.forEach(h=>{const row=make('tr');row.append(make('td',h.at),make('td',learner(h.learnerId).name+' / '+course(h.courseId).title),make('td',h.kind),make('td',h.detail));history.append(row);});
 }
-function render(){renderMetrics();renderLessons();renderRegistry();renderQuiz();renderPlans();renderReports();}
+function render(){renderMetrics();renderInsights();renderLessons();renderRegistry();renderQuiz();renderPlans();renderReports();}
 $('enroll-form').addEventListener('submit',e=>{
   e.preventDefault();
   const learnerId=$('new-learner').value,courseId=$('new-course').value;

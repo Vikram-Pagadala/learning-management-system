@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const model = require('./model.js');
 
-test('seed metrics describe fictional enrollment records', () => {
+test('seed metrics describe sample enrollment records', () => {
   assert.deepEqual(model.dashboard(model.seed()), {learners:4,courses:4,enrolled:4,completed:1,completionRate:25});
 });
 test('new enrollment is immutable and duplicate and invalid IDs rejected', () => {
@@ -72,4 +72,41 @@ test('v1 state migrates; activity events are idempotent and CSV is filtered',()=
   assert.equal(csv.trim().split('\r\n').length,2);
   const corrupt=model.submitQuiz(changed,'l1','c1',[0,1,2]);corrupt.attempts[0].score=1;
   assert.deepEqual(model.restore(JSON.stringify(corrupt)),model.seed());
+});
+
+test('dashboard course and lesson visual distributions reconcile and update',()=>{
+ const start=model.seed(),chart=model.dashboardCharts(start);
+ assert.equal(chart.enrollmentGroups.reduce((a,r)=>a+r.value,0),start.enrollments.length);
+ assert.equal(chart.courseCounts.reduce((a,r)=>a+r.value,0),start.enrollments.length);
+ assert.equal(chart.lessons.done+chart.lessons.remaining,chart.lessons.total);
+ const changed=model.setLesson(start,'l1','c1',2,true);
+ assert.equal(model.dashboardCharts(changed).lessons.done,chart.lessons.done+1);
+ const empty=model.dashboardCharts({...start,enrollments:[]});assert.equal(empty.lessons.total,0);assert.ok(empty.courseCounts.every(r=>r.value===0));
+});
+test('actual LMS entry renders charts and updates after local enrollment without a live browser',()=>{
+ class Element{
+  constructor(id){this.id=id;this.children=[];this.events={};this.style={};this.value='';this.textContent='';}
+  append(...nodes){this.children.push(...nodes);}
+  replaceChildren(...nodes){this.children=nodes;}
+  addEventListener(name,handler){this.events[name]=handler;}
+  setAttribute(){}focus(){}
+  querySelector(){return new Element();}
+  emit(name){this.events[name]?.({target:this,preventDefault(){}});}
+ }
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
+ const elements=new Map([...source.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element(m[1])]));
+ const doc={getElementById:id=>elements.get(id),createElement:()=>new Element(),body:new Element('body')};
+ const old=Object.fromEntries(['document','window','localStorage'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+ const put=(key,value)=>Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
+ put('document',doc);put('window',{LMS:model,confirm:()=>true});put('localStorage',{getItem:()=>null,setItem(){}});
+ const findText=(el)=>[el.textContent,...el.children.flatMap(findText)];
+ try{
+  require('./app.js');
+  const charts=elements.get('learning-insights');
+  assert.equal(charts.children.length,3);assert.ok(findText(charts.children[0]).includes('Enrollment journey'));
+  const before=findText(charts.children[2]).find(v=>typeof v==='string'&&v.includes('assigned lessons'));
+  elements.get('new-learner').value='l1';elements.get('new-course').value='c2';elements.get('enroll-form').emit('submit');
+  const after=findText(charts.children[2]).find(v=>typeof v==='string'&&v.includes('assigned lessons'));
+  assert.notEqual(before,after);
+ }finally{for(const [key,descriptor] of Object.entries(old)){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 });

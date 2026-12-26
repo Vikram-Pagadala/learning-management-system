@@ -137,5 +137,11 @@
     });
     return [['Learner','Course','Lessons done','Lessons total','Progress percent','Quiz attempts','Last score','Quiz total'],...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
   }
-  return {quizzes:clone(quizzes), submitQuiz,setPlan,recordStudy,csv, learners: clone(learners), courses: clone(courses), seed, validate, restore, lookup, enroll, setLesson, progress, dashboard};
+  function dashboardCharts(state) {
+    const progressGroups=[{label:'Not started',value:0},{label:'In progress',value:0},{label:'Completed',value:0}];
+    let lessonsDone=0,lessonsTotal=0;
+    for(const e of state.enrollments){const current=progress(e);progressGroups[current===100?2:current===0?0:1].value++;lessonsDone+=e.completed.length;lessonsTotal+=findCourse(e.courseId).lessons.length;}
+    return {enrollmentGroups:progressGroups,courseCounts:courses.map(c=>({label:c.title,value:state.enrollments.filter(e=>e.courseId===c.id).length})),lessons:{done:lessonsDone,total:lessonsTotal,remaining:lessonsTotal-lessonsDone}};
+  }
+  return {dashboardCharts,quizzes:clone(quizzes), submitQuiz,setPlan,recordStudy,csv, learners: clone(learners), courses: clone(courses), seed, validate, restore, lookup, enroll, setLesson, progress, dashboard};
 });

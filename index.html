@@ -16,21 +16,21 @@
   <a class="brand" href="#"><span class="mark" aria-hidden="true"><img src="./mark.svg" alt="" width="43" height="43"></span><span>CourseNest<small>LEARNING MANAGEMENT</small></span></a>
   <span class="pill"><span class="dot"></span> Synthetic demo · local only</span>
 </header>
-<main id="main">
+<main id="main"><div class="walkthrough-launch"><a class="ideas-link" href="https://github.com/Vikram-Pagadala/learning-management-system/discussions">Share ideas on GitHub ↗</a><button type="button" id="walkthrough-open">? &nbsp; Quick guide</button></div>
   <section class="hero">
     <div>
       <p class="eyebrow">ACADEMIC WORKSPACE</p>
       <h1>Learn. Track. Achieve.</h1>
-      <p class="subtitle">Manage course enrollments and lesson progress from one privacy-first demo dashboard.</p>
+      <p class="subtitle">Manage course enrollments and lesson progress from one privacy-first demo dashboard.</p><a class="action" href="#enrollment">Create enrollment <span aria-hidden="true">↗</span></a>
     </div>
-    <a class="action" href="#enrollment">Create enrollment <span aria-hidden="true">↗</span></a>
+    <img class="hero-art" src="dashboard-art.svg" alt="" width="620" height="310">
   </section>
   <nav class="workflow-nav" aria-label="Core learning workflows">
 <a href="#overview-heading">01 <strong>Dashboard</strong></a><a href="#catalog-heading">02 <strong>Course catalog</strong></a><a href="#directory">03 <strong>Learner directory</strong></a><a href="#enrollment">04 <strong>Enroll learners</strong></a><a href="#progress-heading">05 <strong>Lesson completion</strong></a><a href="#quiz">06 <strong>Knowledge checks</strong></a><a href="#results">07 <strong>Quiz results</strong></a><a href="#study">08 <strong>Study plans</strong></a><a href="#registry-heading">09 <strong>Enrollment registry</strong></a><a href="#reports">10 <strong>Learning reports</strong></a>
 </nav>
 <section aria-labelledby="overview-heading">
     <div class="section-head"><h2 id="overview-heading">Workspace overview</h2><span>Live demo metrics</span></div>
-    <div id="metrics" class="metrics"></div>
+    <div id="metrics" class="metrics"></div><div id="learning-insights" class="insights" aria-label="Learning analytics"></div>
   </section>
   <section aria-labelledby="catalog-heading">
     <div class="section-head"><h2 id="catalog-heading">Course catalog</h2><span>4 sample courses</span></div>
@@ -40,7 +40,7 @@
     <div class="panel">
       <div class="eyebrow">ACADEMIC MANAGEMENT</div>
       <h2 id="enroll-heading">Enroll a learner</h2>
-      <p>Choose a learner and course from the fictional directory.</p>
+      <p>Choose a learner and course from the sample directory.</p>
       <form id="enroll-form">
         <label for="new-learner">Learner</label><select id="new-learner" required></select>
         <label for="new-course">Course</label><select id="new-course" required></select>
@@ -70,7 +70,14 @@
   </section>
   <section class="panel extra" id="reports"><div class="section-head"><div><div class="eyebrow">ATTENDANCE & PROGRESS RECORDS</div><h2>Learning reports</h2></div><button id="export" type="button" class="secondary">Download filtered CSV</button></div><p class="sub">Export synthetic enrollment and quiz summaries matching the registry filter. Activity history records enrollment, lesson, quiz, and study-plan transitions made in this browser (UTC timestamps).</p><div class="table-wrap"><table><thead><tr><th scope="col">Timestamp (UTC)</th><th scope="col">Learner / Course</th><th scope="col">Activity</th><th scope="col">Detail</th></tr></thead><tbody id="history"></tbody></table></div></section>
 <p id="status" class="status" role="status" aria-live="polite"></p>
-  <footer><div><strong>CourseNest</strong> · MIT-licensed prototype <br>All names and learning records are fictional. Nothing leaves the browser.</div><button id="reset" class="secondary">Reset demo</button></footer>
+  <footer><div><strong>CourseNest</strong> · MIT-licensed prototype <br>All names and learning records are sample data. Nothing leaves the browser.</div><button id="reset" class="secondary">Reset demo</button></footer>
 </main>
+<dialog id="walkthrough-dialog" class="walkthrough-dialog" aria-labelledby="walkthrough-title" aria-describedby="walkthrough-body">
+  <header class="walkthrough-head"><span id="walkthrough-step" aria-live="polite"></span><button type="button" id="walkthrough-close" aria-label="Close quick guide">×</button></header>
+  <h2 id="walkthrough-title"></h2><p id="walkthrough-body"></p>
+  <div class="walkthrough-progress" aria-hidden="true"><span id="walkthrough-progress"></span></div>
+  <div class="walkthrough-controls"><button type="button" id="walkthrough-explore">Open this feature</button><button type="button" id="walkthrough-skip">Skip guide</button><button type="button" id="walkthrough-back">Back</button><button type="button" id="walkthrough-next">Next</button></div>
+</dialog>
+<script type="module" src="./walkthrough.mjs"></script>
 </body>
 </html>
