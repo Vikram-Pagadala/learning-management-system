@@ -1,79 +1,35 @@
 export const GUIDE_KEY="coursenest-guide-seen-v1";
 export const STEPS=[
-  {
-    "title": "Welcome to CourseNest",
-    "body": "Use the workspace overview and ten workflow links to browse course catalog, learner directory, enrollment, lesson progress, knowledge checks and reports.",
-    "selector": "nav [href=\"#overview-heading\"]"
-  },
-  {
-    "title": "Explore the course catalog",
-    "body": "Choose a sample course to learn which lessons are included. The learner directory lists sample learners and study tracks; the workspace uses public sample access.",
-    "selector": "nav [href=\"#catalog-heading\"]"
-  },
-  {
-    "title": "Enroll a learner",
-    "body": "Use Enroll learners to select a sample learner and course, then click Enroll learner. Existing enrollments can be selected in the progress area.",
-    "selector": "nav [href=\"#enrollment\"]"
-  },
-  {
-    "title": "Track lesson progress",
-    "body": "Select an active enrollment, mark lesson checkboxes complete, and observe the progress change in the dashboard and enrollment registry.",
-    "selector": "nav [href=\"#progress-heading\"]"
-  },
-  {
-    "title": "Practice and inspect results",
-    "body": "Answer the three sample Knowledge check questions and score the check. Quiz results retain submitted scores including retakes; these are practice results, not formal credentials.",
-    "selector": "nav [href=\"#quiz\"]"
-  },
-  {
-    "title": "Plan study routines",
-    "body": "Choose a first study date and repeat interval in Study plans, then save. Record a study session manually when due to move the next date; no notifications are sent.",
-    "selector": "nav [href=\"#study\"]"
-  },
-  {
-    "title": "Filter records and export",
-    "body": "Use Enrollment registry to search by learner or course, then open Learning reports to see local activity and download filtered CSV. Reset sample records restores sample records.",
-    "selector": "nav [href=\"#reports\"]"
-  }
+{title:"Start an enrollment",body:"Click the outlined Create enrollment button to reach the enrollment form. Next guides you through the fields without changing your records.",route:"#overview-heading",selector:".hero a[href='#enrollment']"},
+{title:"Choose a learner",body:"Click the outlined Learner selector and choose a sample learner from the directory.",route:"#enrollment",selector:"#new-learner"},
+{title:"Choose a course",body:"Open the outlined Course selector. Choose the course this learner should study.",route:"#enrollment",selector:"#new-course"},
+{title:"Submit an enrollment",body:"Click the outlined Enroll learner button when you are ready to create a sample enrollment. The guide never submits records for you.",route:"#enrollment",selector:"#enroll-form button[type=submit]"},
+{title:"Select an enrollment",body:"Open the outlined Active enrollment selector to choose whose course progress to inspect.",route:"#progress-heading",selector:"#selected-enrollment"},
+{title:"Mark lesson progress",body:"Click the outlined lesson checkbox if you want to mark it complete. The dashboard reflects the current sample progress. If no enrollment exists, return to Enroll learner first.",route:"#progress-heading",selector:"#lesson-detail input[type=checkbox]",fallback:"#selected-enrollment"},
+{title:"Answer a knowledge check",body:"Choose an answer using the outlined first radio control. Answer all questions and click Score knowledge check when ready; submissions are never automatic.",route:"#quiz",selector:"#quiz-form input[type=radio]",fallback:"#selected-enrollment"},
+{title:"Plan a study date",body:"Click the outlined First study date field and choose a date. Then set a recurring interval and save the sample plan when you wish.",route:"#study",selector:"#study-date"},
+{title:"Schedule support",body:"Open the outlined Appointment type selector, select a date and time, then submit the local appointment only if desired.",route:"#appointment",selector:"#appointment-type"},
+{title:"Find enrollment records",body:"Click the outlined Search enrollments field and enter a sample learner or course name. The matching records appear below.",route:"#registry-heading",selector:"#filter"},
+{title:"Export local learning records",body:"Click the outlined Export button to download local report data. Select Finish to close the guide; you can replay it from Quick guide anytime.",route:"#reports",selector:"#export"}
 ];
-
-/** Stores only whether this quick guide has been dismissed. No personal information. */
-export function initWalkthrough(doc=document, store=globalThis.localStorage) {
-  const byId=id=>doc.getElementById(id);
-  const dialog=byId("walkthrough-dialog"), opener=byId("walkthrough-open");
-  if(!dialog || !opener || typeof dialog.showModal!=="function") return null;
-  let index=0,returnFocus=opener;
-  const markSeen=()=>{try{store?.setItem(GUIDE_KEY,"seen");}catch{/* optional browser storage */}};
-  const render=()=>{
-    const step=STEPS[index];
-    byId("walkthrough-step").textContent=`Quick guide · Step ${index+1} of ${STEPS.length}`;
-    byId("walkthrough-title").textContent=step.title;
-    byId("walkthrough-body").textContent=step.body;
-    byId("walkthrough-progress").style.width=`${(index+1)/STEPS.length*100}%`;
-    byId("walkthrough-back").disabled=index===0;
-    byId("walkthrough-next").textContent=index===STEPS.length-1?"Finish":"Next";
-  };
-  const open=()=>{index=0;returnFocus=opener;render();if(!dialog.open)dialog.showModal();byId("walkthrough-next").focus();};
-  const close=()=>{markSeen();if(dialog.open)dialog.close();};
-  opener.addEventListener("click",open);
-  byId("walkthrough-close").addEventListener("click",close);
-  byId("walkthrough-skip").addEventListener("click",close);
-  byId("walkthrough-back").addEventListener("click",()=>{if(index>0){index--;render();}});
-  byId("walkthrough-next").addEventListener("click",()=>{if(index===STEPS.length-1){close();return;}index++;render();});
-  byId("walkthrough-explore").addEventListener("click",()=>{
-    const target=doc.querySelector(STEPS[index].selector);
-    if(target)returnFocus=target;
-    close();
-    if(target){target.click();target.focus();}
-  });
-  dialog.addEventListener("cancel",event=>{event.preventDefault();close();});
-  dialog.addEventListener("close",()=>{markSeen();returnFocus.focus();});
-  let seen=false;try{seen=store?.getItem(GUIDE_KEY)==="seen";}catch{/* still open for current visit */}
-  if(!seen){if(doc.body?.dataset?.access==="locked")globalThis.addEventListener("workspace:open",open,{once:true});else open();}
-  if(doc.body?.dataset)globalThis.addEventListener("workspace:close",()=>{if(dialog.open)close();});
-  return {open,close};
+/** Action-aware navigation only; user remains in control of every workflow. */
+export function initWalkthrough(doc=document,store=globalThis.localStorage,win=globalThis){
+ const byId=id=>doc.getElementById(id),dialog=byId("walkthrough-dialog"),opener=byId("walkthrough-open");
+ if(!dialog||!opener||typeof dialog.show!=="function")return null;
+ let index=0,target=null,returnFocus=opener,active=false;
+ const pointer=doc.createElement?.("span");if(pointer){pointer.className="guide-pointer";pointer.hidden=true;pointer.textContent="➜";pointer.setAttribute("aria-hidden","true");doc.body?.append(pointer)}
+ const markSeen=()=>{try{store?.setItem(GUIDE_KEY,"seen")}catch{}};
+ const clear=()=>{target?.classList?.remove("guide-spotlight");target=null;if(pointer)pointer.hidden=true};
+ function place(){if(!target||!pointer||!target.getBoundingClientRect)return;const r=target.getBoundingClientRect();pointer.hidden=r.bottom<60||r.top>win.innerHeight-35;const above=r.left<36;pointer.style.left=Math.max(4,above?r.left+12:r.left-32)+"px";pointer.style.top=Math.max(4,above?r.top-32:r.top+Math.min(r.height/2,24)-16)+"px";pointer.style.transform=above?"rotate(90deg)":"none"}
+ function locate(focus=false){clear();if(!active)return;const step=STEPS[index];target=doc.querySelector(step.selector)|| (step.fallback?doc.querySelector(step.fallback):null);if(target){target.classList?.add("guide-spotlight");target.scrollIntoView?.({block:"start",behavior:"auto"});place();if(focus)target.focus?.({preventScroll:true});}}
+ function render(){const step=STEPS[index];byId("walkthrough-step").textContent="Quick guide · Step "+(index+1)+" of "+STEPS.length;byId("walkthrough-title").textContent=step.title;byId("walkthrough-body").textContent=step.body;byId("walkthrough-progress").style.width=((index+1)/STEPS.length*100)+"%";byId("walkthrough-back").disabled=index===0;byId("walkthrough-next").textContent=index===STEPS.length-1?"Finish":"Next";if(win.location&&win.location.hash!==step.route)win.location.hash=step.route;(win.setTimeout||setTimeout)(()=>{if(active&&STEPS[index]===step)locate()},30)}
+ function open(){if(active)return;index=0;returnFocus=doc.activeElement||opener;active=true;if(!dialog.open)dialog.show();doc.body?.classList.add("guided-tour-active");opener.setAttribute?.("aria-expanded","true");render();byId("walkthrough-next").focus()}
+ function close(){if(!active)return;const hadFocus=dialog.contains?.(doc.activeElement);active=false;markSeen();clear();doc.body?.classList.remove("guided-tour-active");opener.setAttribute?.("aria-expanded","false");if(dialog.open)dialog.close();if(hadFocus)returnFocus.focus?.()}
+ opener.setAttribute?.("aria-controls","walkthrough-dialog");opener.setAttribute?.("aria-expanded","false");
+ opener.addEventListener("click",open);byId("walkthrough-close").addEventListener("click",close);byId("walkthrough-skip").addEventListener("click",close);byId("walkthrough-back").addEventListener("click",()=>{if(index>0){index--;render()}});byId("walkthrough-next").addEventListener("click",()=>{if(index===STEPS.length-1)close();else{index++;render()}});byId("walkthrough-explore").textContent="Locate control";byId("walkthrough-explore").addEventListener("click",()=>locate(true));dialog.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();close()}});dialog.addEventListener("cancel",event=>{event.preventDefault();close()});dialog.addEventListener("close",()=>{if(active)close()});
+ win.addEventListener?.("scroll",place,{passive:true});win.addEventListener?.("resize",place);win.addEventListener?.("workspace:close",close);
+ let seen=false;try{seen=store?.getItem(GUIDE_KEY)==="seen"}catch{}
+ if(!seen){if(doc.body?.dataset?.access==="locked")win.addEventListener?.("workspace:open",open,{once:true});else open()}
+ return {open,close};
 }
-if(typeof document!=="undefined"){
-  let storage;try{storage=globalThis.localStorage;}catch{/* optional */}
-  initWalkthrough(document,storage??null);
-}
+if(typeof document!=="undefined"){let storage;try{storage=globalThis.localStorage}catch{}initWalkthrough(document,storage??null)}

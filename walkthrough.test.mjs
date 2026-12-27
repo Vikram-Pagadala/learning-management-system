@@ -2,56 +2,25 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {initWalkthrough,STEPS,GUIDE_KEY} from "./walkthrough.mjs";
-test("quick guide first visit, navigation, skip, reopen, feature and privacy",()=>{
- class E{constructor(){this.open=false;this.style={};this.events={};this.focusCount=0;}addEventListener(e,f){this.events[e]=f;}click(){this.events.click?.();}focus(){this.focusCount++;}showModal(){this.open=true;}close(){this.open=false;this.events.close?.();}}
- const source=readFileSync(new URL("./index.html",import.meta.url),"utf8");
- const ids=[...source.matchAll(/id="(walkthrough-[^"]+)"/g)].map(match=>match[1]);
- const map=new Map(ids.map(id=>[id,new E()])), el=s=>map.get("walkthrough-"+s);
- const destinations=[];
- const values=new Map();
- const doc={getElementById:id=>map.get(id),querySelector:selector=>({click(){destinations.push(selector);},focus(){}})};
- const store={getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)};
- assert.ok(STEPS.length>=5);
- initWalkthrough(doc,store);
- assert.equal(el("dialog").open,true);assert.equal(el("title").textContent,STEPS[0].title);assert.equal(el("back").disabled,true);
- el("next").click();assert.equal(el("title").textContent,STEPS[1].title);
- el("back").click();assert.equal(el("title").textContent,STEPS[0].title);
- el("skip").click();assert.equal(el("dialog").open,false);assert.deepEqual([...values],[[GUIDE_KEY,"seen"]]);
- initWalkthrough(doc,store);assert.equal(el("dialog").open,false);
- el("open").click();assert.equal(el("dialog").open,true);el("explore").click();
- assert.equal(destinations.at(-1),STEPS[0].selector);assert.equal(el("dialog").open,false);
- el("open").click();for(let i=0;i<STEPS.length;i++)el("next").click();assert.equal(el("dialog").open,false);
- el("open").click();el("dialog").events.cancel({preventDefault(){}});assert.equal(el("dialog").open,false);
+const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
+function harness(initial=[]){
+ const seen=new Map(initial),targets=new Map(),win={location:{hash:""},setTimeout:f=>f(),addEventListener(){}};
+ class E{constructor(){this.open=false;this.style={};this.events={};this.focusCount=0;this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x)};}
+ addEventListener(e,f){this.events[e]=f}click(){this.events.click?.()}focus(){this.focusCount++}show(){this.open=true}close(){this.open=false;this.events.close?.()}setAttribute(){}scrollIntoView(){this.scrolled=true}contains(){return false}}
+ const elements=new Map([...html.matchAll(/id="(walkthrough-[^"]+)"/g)].map(m=>[m[1],new E()]));
+ const doc={getElementById:id=>elements.get(id),querySelector:s=>{if(!targets.has(s))targets.set(s,new E());return targets.get(s)}};
+ return {el:s=>elements.get("walkthrough-"+s),doc,win,seen,targets,store:{getItem:k=>seen.get(k),setItem:(k,v)=>seen.set(k,v)}};
+}
+test("non-modal guide follows each real control and never clicks a workflow",()=>{
+ const h=harness(),g=initWalkthrough(h.doc,h.store,h.win);
+ assert.equal(h.el("dialog").open,true);assert.equal(h.win.location.hash,STEPS[0].route);assert.ok(h.targets.get(STEPS[0].selector).classes.has("guide-spotlight"));
+ h.el("next").click();assert.equal(h.win.location.hash,STEPS[1].route);assert.equal(h.targets.get(STEPS[0].selector).classes.size,0);assert.equal(h.targets.get(STEPS[1].selector).scrolled,true);
+ h.el("explore").click();assert.equal(h.targets.get(STEPS[1].selector).focusCount,1);assert.equal(h.el("dialog").open,true);
+ h.el("back").click();assert.equal(h.win.location.hash,STEPS[0].route);h.el("skip").click();assert.equal(h.el("dialog").open,false);assert.deepEqual([...h.seen],[[GUIDE_KEY,"seen"]]);
+ g.open();for(let i=0;i<STEPS.length;i++)h.el("next").click();assert.equal(h.el("dialog").open,false);g.open();h.el("dialog").events.keydown({key:"Escape",preventDefault(){}});assert.equal(h.el("dialog").open,false);
 });
-test("guide still works when browser storage is blocked",()=>{
- const source=readFileSync(new URL("./index.html",import.meta.url),"utf8");
- const elements=new Map([...source.matchAll(/id="(walkthrough-[^"]+)"/g)].map(m=>[m[1],{style:{},open:false,addEventListener(){},focus(){},showModal(){this.open=true},close(){this.open=false}}]));
- const denied={getItem(){throw new Error("blocked")},setItem(){throw new Error("blocked")}};
- const guide=initWalkthrough({getElementById:id=>elements.get(id)},denied);
- assert.equal(elements.get("walkthrough-dialog").open,true);guide.close();assert.equal(elements.get("walkthrough-dialog").open,false);
-});
-
-test("HTML entry loads walkthrough and every feature target exists", async()=>{
- const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
- assert.match(html,/type="module" src="\.\/walkthrough\.mjs\?v=20261227-r2"/);
- for(const step of STEPS){
-  const match=step.selector.match(/\[(.+)\]/);
-  assert.ok(match && html.includes(match[1]),step.selector);
- }
- const elements=new Map([...html.matchAll(/id="(walkthrough-[^"]+)"/g)].map(m=>[m[1],{style:{},open:false,addEventListener(){},focus(){},showModal(){this.open=true},close(){this.open=false}}]));
- const doc=Object.getOwnPropertyDescriptor(globalThis,"document"),storage=Object.getOwnPropertyDescriptor(globalThis,"localStorage");
- try{
-  Object.defineProperty(globalThis,"document",{value:{getElementById:id=>elements.get(id)},configurable:true});
-  Object.defineProperty(globalThis,"localStorage",{value:{getItem:()=>null,setItem(){}},configurable:true});
-  await import("./walkthrough.mjs?entry");
-  assert.equal(elements.get("walkthrough-dialog").open,true);
-  assert.equal(elements.get("walkthrough-title").textContent,STEPS[0].title);
- }finally{
-  if(doc)Object.defineProperty(globalThis,"document",doc);else delete globalThis.document;
-  if(storage)Object.defineProperty(globalThis,"localStorage",storage);else delete globalThis.localStorage;
- }
-});
-
+test("dismissal and blocked storage",()=>{const h=harness([[GUIDE_KEY,"seen"]]);initWalkthrough(h.doc,h.store,h.win);assert.equal(h.el("dialog").open,false);const p=harness();const g=initWalkthrough(p.doc,{getItem(){throw Error()},setItem(){throw Error()}},p.win);assert.equal(p.el("dialog").open,true);g.close();assert.equal(p.el("dialog").open,false)});
+test("entry uses new cache version and actual actionable selectors",()=>{assert.match(html,/walkthrough\.mjs\?v=20261227-guide2/);assert.match(html,/guide\.css\?v=20261227-guide2/);for(const step of STEPS){assert.match(step.selector,/(input|button|#new-|#selected-|#study-date|#appointment-type|#filter|#export|a\[href)/);const id=step.selector.match(/^#([\w-]+)/);if(id)assert.ok(html.includes('id="'+id[1]+'"'),step.selector)}});
 test("original local illustration and responsive chart layout are wired to the entry",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
  const app=readFileSync(new URL("./app.js",import.meta.url),"utf8");
