@@ -110,3 +110,29 @@ test('actual LMS entry renders charts and updates after local enrollment without
   assert.notEqual(before,after);
  }finally{for(const [key,descriptor] of Object.entries(old)){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 });
+
+test('public workspace login rejects invalid credentials, opens, persists and signs out',()=>{
+ const {readFileSync}=require('node:fs'),{runInNewContext}=require('node:vm'),path=require('node:path');
+ const assert=require('node:assert/strict'), html=readFileSync(path.join(__dirname,'index.html'),'utf8');
+ const nodes=new Map(), mem=new Map(), events=[];
+ class Node{constructor(){this.events={};this.value='';this.textContent='';}addEventListener(k,f){this.events[k]=f;}focus(){}reset(){}}
+ for(const m of html.matchAll(/id="([^"]+)"/g))nodes.set(m[1],new Node());
+ const el=id=>nodes.get(id),doc={body:{dataset:{access:'locked'}},getElementById:el};
+ const ctx={document:doc,sessionStorage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)},window:{dispatchEvent:e=>events.push(e.type),scrollTo(){}},Event:class{constructor(type){this.type=type}}};
+ runInNewContext(readFileSync(path.join(__dirname,'access.js'),'utf8'),ctx);
+ el('access-email').value='wrong@example.com';el('access-password').value='invalid';el('access-form').events.submit({preventDefault(){}});assert.equal(doc.body.dataset.access,'locked');assert.ok(el('access-message').textContent);
+ el('access-fill').events.click();assert.equal(el('access-email').value,'admin@coursenest.com');el('access-email').value=el('access-email').value.toUpperCase();el('access-form').events.submit({preventDefault(){}});assert.equal(doc.body.dataset.access,'open');assert.equal(mem.size,1);assert.equal(el('access-password').value,'');assert.equal(events.at(-1),'workspace:open');
+ el('access-logout').events.click();assert.equal(doc.body.dataset.access,'locked');assert.equal(mem.size,0);assert.equal(events.at(-1),'workspace:close');
+ assert.match(html,/id="location"/);assert.match(html,/id="access-workspace"/);assert.match(html,/Public sample workspace/);
+});
+
+const {add,remove,validDate}=require('./appointments.js');
+test('appointment plan is local, validates date and blocks overlap',()=>{
+ const a={type:'Mentoring',date:'2026-12-29',time:'09:00'}, b={type:'Study support',date:'2026-12-29',time:'11:00'};
+ const rows=add(add([],b,'2026-12-27'),a,'2026-12-27');
+ assert.deepEqual(rows,[a,b]);assert.throws(()=>add(rows,{...a,type:'Course planning'},'2026-12-27'),/already/);
+ assert.throws(()=>add(rows,{...a,date:'2026-12-26'},'2026-12-27'),/valid date/);
+ assert.throws(()=>add(rows,{...a,date:'2026-02-30'},'2026-12-27'),/valid date/);
+ assert.equal(validDate('2028-02-29'),true);assert.equal(validDate('2027-02-29'),false);
+ assert.deepEqual(remove(rows,a.date,a.time),[b]);
+});

@@ -3,33 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Open-source browser-only learning management system demo.">
-  <title>CourseNest | LMS Demo</title>
+  <meta name="description" content="Open-source browser-only learning management system.">
+  <title>CourseNest | Learning Management System</title>
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./model.js"></script>
   <script defer src="./app.js"></script>
-</head>
-<body>
+<link rel="stylesheet" href="./access.css"><script defer src="./access.js"></script><script defer src="./appointments.js"></script></head>
+<body data-access="locked">
+ <div id="access-home" class="access-home">
+ <header class="access-brand"><img src="./mark.svg" width="48" height="48" alt=""><div><strong>CourseNest</strong><span>LEARNING MANAGEMENT</span></div></header>
+ <div class="access-grid">
+ <section class="access-intro" aria-labelledby="access-title"><p class="access-kicker">YOUR OPERATIONS WORKSPACE</p><h1 id="access-title">CourseNest</h1><p>Make learning progress visible. Organize courses, track achievements and plan the next study session.</p><ul><li>Course & learner management</li><li>Progress & knowledge checks</li><li>Study sessions & reporting</li></ul><div class="access-steps"><span>01 &nbsp; Sign in</span><span>02 &nbsp; Explore dashboard</span><span>03 &nbsp; Manage workflow</span></div></section>
+ <section class="access-card" aria-labelledby="signin-title"><p class="access-kicker">WORKSPACE ACCESS</p><h2 id="signin-title">Welcome back</h2><p>Sign in to continue to your workspace.</p>
+ <form id="access-form"><label for="access-email">Email address</label><input id="access-email" type="email" autocomplete="off" required placeholder="admin@coursenest.com"><label for="access-password">Password</label><input id="access-password" type="password" autocomplete="off" required><button class="access-button" type="submit">Sign in</button><p id="access-message" role="status" aria-live="polite"></p></form>
+ <button type="button" class="access-fill" id="access-fill">Use public workspace account</button><p class="access-note">Public sample workspace. Records stay on this device; this sign-in is a local interface, not secure authentication. Never enter real personal information.</p>
+ <noscript>Enable JavaScript to open the workspace.</noscript></section></div>
+ <footer class="access-footer"><span>Open-source project · MIT</span><a href="https://github.com/Vikram-Pagadala/learning-management-system/discussions">Feature ideas and feedback ↗</a></footer>
+ </div>
 <a class="skip" href="#main">Skip to main content</a>
-<header class="header">
+<div id="access-workspace"><header class="header">
   <a class="brand" href="#"><span class="mark" aria-hidden="true"><img src="./mark.svg" alt="" width="43" height="43"></span><span>CourseNest<small>LEARNING MANAGEMENT</small></span></a>
-  <span class="pill"><span class="dot"></span> Synthetic demo · local only</span>
+  <span class="pill"><span class="dot"></span> Sample records · local only</span>
 </header>
-<main id="main"><div class="walkthrough-launch"><a class="ideas-link" href="https://github.com/Vikram-Pagadala/learning-management-system/discussions">Share ideas on GitHub ↗</a><button type="button" id="walkthrough-open">? &nbsp; Quick guide</button></div>
+<main id="main"><div class="walkthrough-launch"><a class="ideas-link" href="https://github.com/Vikram-Pagadala/learning-management-system/discussions">Share ideas on GitHub ↗</a><button type="button" id="walkthrough-open">? &nbsp; Quick guide</button><button type="button" id="access-logout" class="secondary">Sign out</button></div>
   <section class="hero">
     <div>
       <p class="eyebrow">ACADEMIC WORKSPACE</p>
       <h1>Learn. Track. Achieve.</h1>
-      <p class="subtitle">Manage course enrollments and lesson progress from one privacy-first demo dashboard.</p><a class="action" href="#enrollment">Create enrollment <span aria-hidden="true">↗</span></a>
+      <p class="subtitle">Manage course enrollments and lesson progress from one learning dashboard.</p><a class="action" href="#enrollment">Create enrollment <span aria-hidden="true">↗</span></a>
     </div>
     <img class="hero-art" src="dashboard-art.svg" alt="" width="620" height="310">
   </section>
-  <nav class="workflow-nav" aria-label="Core learning workflows">
+  <section class="access-workflow" aria-label="Learning workflow"><h2>Learning workflow</h2><div class="access-steps"><a href="#catalog-heading">01 · Choose course</a><a href="#enrollment">02 · Enroll</a><a href="#progress-heading">03 · Learn</a><a href="#appointment">04 · Schedule support</a><a href="#reports">05 · Review progress</a></div></section><nav class="workflow-nav" aria-label="Core learning workflows">
 <a href="#overview-heading">01 <strong>Dashboard</strong></a><a href="#catalog-heading">02 <strong>Course catalog</strong></a><a href="#directory">03 <strong>Learner directory</strong></a><a href="#enrollment">04 <strong>Enroll learners</strong></a><a href="#progress-heading">05 <strong>Lesson completion</strong></a><a href="#quiz">06 <strong>Knowledge checks</strong></a><a href="#results">07 <strong>Quiz results</strong></a><a href="#study">08 <strong>Study plans</strong></a><a href="#registry-heading">09 <strong>Enrollment registry</strong></a><a href="#reports">10 <strong>Learning reports</strong></a>
 </nav>
 <section aria-labelledby="overview-heading">
-    <div class="section-head"><h2 id="overview-heading">Workspace overview</h2><span>Live demo metrics</span></div>
+    <div class="section-head"><h2 id="overview-heading">Workspace overview</h2><span>Live workspace metrics</span></div>
     <div id="metrics" class="metrics"></div><div id="learning-insights" class="insights" aria-label="Learning analytics"></div>
   </section>
   <section aria-labelledby="catalog-heading">
@@ -62,7 +72,9 @@
 <div class="panel" id="quiz"><div class="eyebrow">PRACTICE & KNOWLEDGE</div><h2>Knowledge check</h2><p>Practice with three original sample questions for the active enrollment. Answers and results stay in your browser. No formal credential is awarded.</p><form id="quiz-form"><div id="questions"></div><button class="primary" type="submit">Score knowledge check</button></form><p class="sub" id="quiz-feedback" role="status"></p></div>
 <div class="panel" id="study"><div class="eyebrow">LEARNING ROUTINE</div><h2>Study plans</h2><p>Set a first study date and recurring interval for the active enrollment. Record a study session manually when due to progress the next date.</p><form id="plan-form"><label for="study-date">First study date</label><input type="date" id="study-date" required><label for="interval">Repeat every</label><select id="interval"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select><button class="primary" type="submit">Save active study plan</button></form><ul class="records" id="plans"></ul></div>
 </section>
-<section class="panel extra" id="results"><div class="eyebrow">ASSESSMENT RECORDS</div><h2>Quiz results</h2><p class="sub">Newest submitted checks, including score and date. Retakes remain visible.</p><div class="table-wrap"><table><thead><tr><th scope="col">Learner</th><th scope="col">Course</th><th scope="col">Score</th><th scope="col">Submitted (UTC)</th></tr></thead><tbody id="result-rows"></tbody></table></div></section>
+<section class="workspace" id="appointment" aria-labelledby="appointment-heading"><div class="panel"><p class="eyebrow">LEARNER SUPPORT</p><h2 id="appointment-heading">Online appointment planner</h2><p>Schedule a local study or mentoring slot; no real appointments or invitations are sent.</p><form id="appointment-form"><label for="appointment-type">Session type</label><select id="appointment-type" required><option>Study support</option><option>Mentoring</option><option>Course planning</option></select><label for="appointment-date">Date</label><input required type="date" id="appointment-date"><label for="appointment-time">Time</label><select id="appointment-time" required><option>09:00</option><option>11:00</option><option>14:00</option><option>16:00</option></select><button class="primary" type="submit">Schedule session</button></form><p id="appointment-message" role="status"></p></div><div class="panel"><p class="eyebrow">UPCOMING SESSIONS</p><h2>Appointment register</h2><ul id="appointment-list" class="records"></ul></div></section>
+ <section id="location" class="panel access-location"><p class="eyebrow">LEARNING CENTRE GUIDE</p><h2>Campus workflow map</h2><p>Illustrative layout for exploring the learning centre. It is not a real campus or navigation route.</p><div class="access-map"><a href="#catalog-heading"><b>01</b>Course library</a><a href="#appointment"><b>02</b>Mentor desk</a><a href="#progress-heading"><b>03</b>Study rooms</a><a href="#quiz"><b>04</b>Practice lab</a></div><p class="access-note">Select a location to explore its related workflow.</p></section>
+ <section class="panel extra" id="results"><div class="eyebrow">ASSESSMENT RECORDS</div><h2>Quiz results</h2><p class="sub">Newest submitted checks, including score and date. Retakes remain visible.</p><div class="table-wrap"><table><thead><tr><th scope="col">Learner</th><th scope="col">Course</th><th scope="col">Score</th><th scope="col">Submitted (UTC)</th></tr></thead><tbody id="result-rows"></tbody></table></div></section>
 <section class="panel" aria-labelledby="registry-heading">
     <div class="section-head"><div><div class="eyebrow">ACADEMIC RECORDS</div><h2 id="registry-heading">Enrollment registry</h2></div><label for="filter">Filter by learner or course</label></div>
     <input class="search" id="filter" type="search" placeholder="Search enrollments…">
@@ -70,8 +82,8 @@
   </section>
   <section class="panel extra" id="reports"><div class="section-head"><div><div class="eyebrow">ATTENDANCE & PROGRESS RECORDS</div><h2>Learning reports</h2></div><button id="export" type="button" class="secondary">Download filtered CSV</button></div><p class="sub">Export synthetic enrollment and quiz summaries matching the registry filter. Activity history records enrollment, lesson, quiz, and study-plan transitions made in this browser (UTC timestamps).</p><div class="table-wrap"><table><thead><tr><th scope="col">Timestamp (UTC)</th><th scope="col">Learner / Course</th><th scope="col">Activity</th><th scope="col">Detail</th></tr></thead><tbody id="history"></tbody></table></div></section>
 <p id="status" class="status" role="status" aria-live="polite"></p>
-  <footer><div><strong>CourseNest</strong> · MIT-licensed prototype <br>All names and learning records are sample data. Nothing leaves the browser.</div><button id="reset" class="secondary">Reset demo</button></footer>
-</main>
+  <footer><div><strong>CourseNest</strong> · MIT-licensed project <br>All names and learning records are sample data. Nothing leaves the browser.</div><button id="reset" class="secondary">Reset sample records</button></footer>
+</main></div>
 <dialog id="walkthrough-dialog" class="walkthrough-dialog" aria-labelledby="walkthrough-title" aria-describedby="walkthrough-body">
   <header class="walkthrough-head"><span id="walkthrough-step" aria-live="polite"></span><button type="button" id="walkthrough-close" aria-label="Close quick guide">×</button></header>
   <h2 id="walkthrough-title"></h2><p id="walkthrough-body"></p>

@@ -7,7 +7,7 @@ export const STEPS=[
   },
   {
     "title": "Explore the course catalog",
-    "body": "Choose a sample course to learn which lessons are included. The learner directory lists sample learners and study tracks; no user accounts are required.",
+    "body": "Choose a sample course to learn which lessons are included. The learner directory lists sample learners and study tracks; the workspace uses public sample access.",
     "selector": "nav [href=\"#catalog-heading\"]"
   },
   {
@@ -32,7 +32,7 @@ export const STEPS=[
   },
   {
     "title": "Filter records and export",
-    "body": "Use Enrollment registry to search by learner or course, then open Learning reports to see local activity and download filtered CSV. Reset demo restores sample records.",
+    "body": "Use Enrollment registry to search by learner or course, then open Learning reports to see local activity and download filtered CSV. Reset sample records restores sample records.",
     "selector": "nav [href=\"#reports\"]"
   }
 ];
@@ -69,7 +69,8 @@ export function initWalkthrough(doc=document, store=globalThis.localStorage) {
   dialog.addEventListener("cancel",event=>{event.preventDefault();close();});
   dialog.addEventListener("close",()=>{markSeen();returnFocus.focus();});
   let seen=false;try{seen=store?.getItem(GUIDE_KEY)==="seen";}catch{/* still open for current visit */}
-  if(!seen)open();
+  if(!seen){if(doc.body?.dataset?.access==="locked")globalThis.addEventListener("workspace:open",open,{once:true});else open();}
+  if(doc.body?.dataset)globalThis.addEventListener("workspace:close",()=>{if(dialog.open)close();});
   return {open,close};
 }
 if(typeof document!=="undefined"){

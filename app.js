@@ -152,7 +152,7 @@ $('enroll-form').addEventListener('submit',e=>{
 });
 $('selected-enrollment').addEventListener('change',e=>{selected=e.target.value;renderLessons();renderQuiz();renderPlans();$('selected-enrollment').focus();});
 $('filter').addEventListener('input',renderRegistry);
-$('reset').addEventListener('click',()=>{if(window.confirm('Reset all local demo progress and enrollments?')){selected='';$('filter').value='';update(lms.seed(),'Demo reset to sample data.');}});
+$('reset').addEventListener('click',()=>{if(window.confirm('Reset all local sample progress and enrollments?')){selected='';$('filter').value='';update(lms.seed(),'Sample records restored.');if(typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('workspace:reset'));}});
 $('quiz-form').addEventListener('submit',event=>{
   event.preventDefault();const e=active();if(!e){notice('Choose an enrollment first.',true);return;}
   const form=new FormData($('quiz-form')),answers=lms.quizzes[e.courseId].map((_,i)=>form.get('q'+i)!==null?Number(form.get('q'+i)):-1);
