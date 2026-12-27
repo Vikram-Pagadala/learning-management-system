@@ -33,7 +33,7 @@ test("guide still works when browser storage is blocked",()=>{
 
 test("HTML entry loads walkthrough and every feature target exists", async()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
- assert.match(html,/type="module" src="\.\/walkthrough\.mjs"/);
+ assert.match(html,/type="module" src="\.\/walkthrough\.mjs\?v=20261227-r2"/);
  for(const step of STEPS){
   const match=step.selector.match(/\[(.+)\]/);
   assert.ok(match && html.includes(match[1]),step.selector);
