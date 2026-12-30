@@ -82,7 +82,7 @@ Dashboard charts show the sample enrollment journey, course enrollment mix, and 
 
 ## Workspace entry and responsive navigation
 
-Open the homepage and use the public workspace account: `admin@coursenest.com` with `Admin#3696` (or select **Use public workspace account**). The home screen opens the existing interactive dashboard and its workflow guide; **Sign out** closes this local interface. This is not server-side authentication, an authorization boundary, or suitable for private information. The source and account are public, and records remain in browser storage; do not enter real personal information.
+Open the homepage and use the public workspace account: `admin@coursenest.com` with `Admin#9999` (or select **Use public workspace account**). The home screen opens the existing interactive dashboard and its workflow guide; **Sign out** closes this local interface. This is not server-side authentication, an authorization boundary, or suitable for private information. The source and account are public, and records remain in browser storage; do not enter real personal information.
 
 Use the workflow cards to move between core operations and the illustrative location map. The appointment planner can schedule or cancel a local learning session, rejecting past dates and overlapping time slots. It does not notify or book a real mentor.
 
@@ -100,3 +100,8 @@ Open the sample workspace and choose **Staff & payroll** near the top of the wor
 4. **Payroll:** choose a date range and calculate illustrative gross pay from scheduled minutes and the current sample hourly rate, rounded per employee. This is not attendance verification, statutory payroll, a payslip, a shared HR database, or an actual payment.
 
 The workforce area is browser-local and separate from other record models, including existing staff or payroll records. Use fictional labels and amounts; do not enter real employee information. Reset only workforce sample records from the staff workspace. For a dedicated payroll workflow, explore [PayLedger](https://vikram-pagadala.github.io/payroll-management-system/). Send feature ideas through this project's GitHub Discussions.
+
+
+## Interaction and accessibility
+
+Short press feedback, disclosure transitions and success/error feedback use one motion language in light and dark mode. Successful record changes use a small check reveal; informational and failed actions remain distinct. Reduced-motion preferences disable these effects. Native scrolling and keyboard workflows are preserved. No new library or backend is required.

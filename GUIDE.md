@@ -41,7 +41,7 @@ Dashboard charts show the sample enrollment journey, course enrollment mix, and 
 
 ## Workspace entry and responsive navigation
 
-Open the homepage and use the public workspace account: `admin@coursenest.com` with `Admin#3696` (or select **Use public workspace account**). The home screen opens the existing interactive dashboard and its workflow guide; **Sign out** closes this local interface. This is not server-side authentication, an authorization boundary, or suitable for private information. The source and account are public, and records remain in browser storage; do not enter real personal information.
+Open the homepage and use the public workspace account: `admin@coursenest.com` with `Admin#9999` (or select **Use public workspace account**). The home screen opens the existing interactive dashboard and its workflow guide; **Sign out** closes this local interface. This is not server-side authentication, an authorization boundary, or suitable for private information. The source and account are public, and records remain in browser storage; do not enter real personal information.
 
 Use the workflow cards to move between core operations and the illustrative location map. The appointment planner can schedule or cancel a local learning session, rejecting past dates and overlapping time slots. It does not notify or book a real mentor.
 

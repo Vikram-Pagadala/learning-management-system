@@ -28,6 +28,7 @@ function update(next, message) {
   const persisted = save();
   render();
   notice(message + (persisted ? '' : ' Changes are held in this tab only; storage is unavailable.'));
+  globalThis.PortfolioMotion?.feedback($('status'),persisted?'success':'info');
 }
 function options(select, entries) {
   select.replaceChildren(...entries.map(([value, label]) => {
