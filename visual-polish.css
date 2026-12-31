@@ -112,3 +112,5 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .site-tour-active main,.guided-tour-active main{padding-bottom:calc(44dvh + 76px + env(safe-area-inset-bottom,0px))!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+#access-workspace .wa-drafts-icon{background:var(--apple-soft)!important;color:var(--apple-accent)!important}
