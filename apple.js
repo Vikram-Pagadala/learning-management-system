@@ -42,7 +42,8 @@ const bottom=make('nav',null,'apple-bottom');bottom.setAttribute('aria-label','M
 function current(){const dest=destinations.find(d=>d[1]===location.hash)||destinations[0];crumbs.textContent='Workspace / '+dest[0];root.querySelectorAll('.nav-link,.apple-nav-link,.apple-bottom a').forEach(a=>{const yes=a.hash===dest[1];a.classList.toggle('active',yes);if(yes)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}window.addEventListener('hashchange',current);current();
 document.addEventListener('appearance-change',()=>document.querySelectorAll('.apple-appearance').forEach(s=>s.value=window.appleAppearance.get()));
 // Metrics before the decorative and workflow content, preserving original sections and IDs.
-if(learning){const sec=document.getElementById('overview-heading').closest('section');main.insertBefore(sec,main.querySelector('.hero'))}else{const overview=document.getElementById('overview'), section=overview.querySelector('.section-heading'), metrics=document.getElementById('metrics');overview.insertBefore(section,overview.firstElementChild);overview.insertBefore(metrics,section.nextElementSibling);const visual=overview.querySelector('.visual-dashboard');overview.insertBefore(visual,metrics.nextElementSibling)}
+// Keep the brand hero first; then place the existing live metrics directly after it.
+if(learning){const sec=document.getElementById('overview-heading').closest('section');main.querySelector('.hero').after(sec)}
 const chartRoot=document.getElementById(learning?'learning-insights':'overviewCharts');
 const metricNote=make('p','Previous-period comparison is unavailable: the workspace has current enrollment state, not historical KPI snapshots.','apple-empty');document.getElementById('metrics').after(metricNote);
 const chartData=new WeakMap();
