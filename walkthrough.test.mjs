@@ -20,7 +20,7 @@ test("non-modal guide follows each real control and never clicks a workflow",()=
  g.open();for(let i=0;i<STEPS.length;i++)h.el("next").click();assert.equal(h.el("dialog").open,false);g.open();h.el("dialog").events.keydown({key:"Escape",preventDefault(){}});assert.equal(h.el("dialog").open,false);
 });
 test("dismissal and blocked storage",()=>{const h=harness([[GUIDE_KEY,"seen"]]);initWalkthrough(h.doc,h.store,h.win);assert.equal(h.el("dialog").open,false);const p=harness();const g=initWalkthrough(p.doc,{getItem(){throw Error()},setItem(){throw Error()}},p.win);assert.equal(p.el("dialog").open,true);g.close();assert.equal(p.el("dialog").open,false)});
-test("entry uses new cache version and actual actionable selectors",()=>{assert.match(html,/walkthrough\.mjs\?v=20261227-guide2/);assert.match(html,/guide\.css\?v=20261227-guide2/);for(const step of STEPS){assert.match(step.selector,/(input|button|#new-|#selected-|#study-date|#appointment-type|#filter|#export|a\[href)/);const id=step.selector.match(/^#([\w-]+)/);if(id)assert.ok(html.includes('id="'+id[1]+'"'),step.selector)}});
+test("entry uses new cache version and actual actionable selectors",()=>{assert.match(html,/walkthrough\.mjs\?v=20261227-guide2/);assert.match(html,/guide\.css\?v=20261227-guide2/);for(const step of STEPS){assert.match(step.selector,/(select|input|button|#new-|#selected-|#study-date|#appointment-type|#filter|#export|a\[href)/);const id=step.selector.match(/^#([\w-]+)/);if(id)assert.ok(html.includes('id="'+id[1]+'"'),step.selector)}});
 test("original local illustration and responsive chart layout are wired to the entry",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
  const app=readFileSync(new URL("./app.js",import.meta.url),"utf8");
