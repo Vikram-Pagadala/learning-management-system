@@ -1,0 +1,114 @@
+:root{--apple-bg:#f4f5fa;--apple-surface:#fff;--apple-text:#252b46;--apple-accent:#4b4f99;--apple-muted:#5d6480;--apple-border:#d7d9e6;--apple-soft:#e8eafa;--apple-glass:rgba(255,255,255,.92);--polish-gradient:linear-gradient(138deg,#2c316e,#474d90);--polish-hero-ink:#30356b}
+:root[data-theme=dark]{--apple-bg:#151827;--apple-surface:#23283b;--apple-text:#f1f2fa;--apple-accent:#bfc5ff;--apple-muted:#b9bfd6;--apple-border:#464d6a;--apple-soft:#303656;--apple-glass:rgba(35,40,59,.94)}
+/* Dentora-inspired visual polish: soft surfaces, brand warmth, responsive content.
+   Keep functional input boundaries, keyboard focus, chart/table data and guide spotlights. */
+:root{--apple-shadow:0 10px 32px rgb(21 49 40 / .055);--polish-line:#7b8a84}
+:root[data-theme=dark]{--apple-shadow:0 10px 32px #0003;--polish-line:#6d8980}
+body{line-height:1.55}
+.access-home{padding:clamp(14px,3.5vw,42px)}
+.access-brand{padding-bottom:15px;gap:10px}
+.access-brand img,.sidebar .brand-icon{border:0;border-radius:12px}
+.access-grid{gap:0;padding-top:12px}
+.access-intro{background:var(--polish-gradient)!important;color:#fff!important;border:0!important;border-radius:24px 0 0 24px!important;padding:clamp(22px,4vw,42px);box-shadow:var(--apple-shadow)}
+.access-intro h1{color:#fff!important;font-size:clamp(2rem,4.5vw,3.6rem);line-height:1.05;margin:.55rem 0 .85rem;font-weight:750}
+.access-intro p,.access-intro li,.access-intro .access-kicker{color:#f1f8ff!important}
+.access-intro ul{margin:1rem 0 1.3rem;line-height:1.65}
+.access-intro .access-steps>*{background:#ffffff1a!important;color:#fff!important;border-color:transparent!important;border-radius:8px;min-height:40px;padding:9px;font-size:.78rem;overflow-wrap:anywhere}
+.access-card{border-color:transparent!important;border-radius:0 24px 24px 0!important;box-shadow:var(--apple-shadow)}
+.access-card .motion-account{background:var(--apple-bg);border-color:transparent;line-height:1.5}
+.access-card .motion-account code{min-width:0;overflow-wrap:anywhere}
+.access-card .access-fill{border-color:var(--polish-line)!important}
+.access-card label,#access-workspace label{color:var(--apple-text)!important;min-width:0}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:var(--polish-line)!important;min-width:0}
+input[type=checkbox],input[type=radio]{width:auto!important;min-width:0!important;max-width:100%;height:auto;min-height:0!important;accent-color:var(--apple-accent)}
+.access-card #access-message:not(:empty){color:#ab2824!important}
+:root[data-theme=dark] .access-card #access-message:not(:empty){color:#ffacaa!important}
+#access-success:not([hidden]){background:var(--apple-soft);border-color:transparent!important;color:var(--apple-text)}
+/* Structural surfaces should not look like individual action boxes. */
+#access-workspace :is(.metric,.overview-chart,.insight-card,.panel,.form-card,.history-panel,.room-card,.course,.records,.table-wrap,.workflow-grid>a,.access-workflow,.workflow-nav,.progress-block,.list li,.community-callout){border-color:transparent!important;border-radius:16px;box-shadow:var(--apple-shadow)}
+#access-workspace :is(.wa-drafts-card,.wf-mount){border-color:transparent!important;background:var(--apple-surface)!important;box-shadow:var(--apple-shadow)}
+#access-workspace :is(.workflow-grid>a,.workflow-nav a,.access-steps>a){background:var(--apple-soft)!important;border-color:transparent!important;overflow-wrap:anywhere}
+#access-workspace :is(.workflow-grid,.workflow-nav){grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))!important;gap:10px}
+#access-workspace .hero{background:var(--polish-gradient)!important;border-color:transparent!important;color:white!important;border-radius:22px!important}
+#access-workspace .hero :is(h1,h1 em,p,.eyebrow){color:white!important}
+#access-workspace .hero :is(.btn,.action){background:#fff!important;color:var(--polish-hero-ink)!important;border-color:transparent!important}
+#access-workspace .demo-banner{background:var(--apple-soft)!important;border-color:transparent!important;box-shadow:none}
+#access-workspace .metric strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-size:clamp(24px,3vw,34px)!important}
+#access-workspace .metric small,#access-workspace .metric-top{font-size:.8rem;line-height:1.4}
+#access-workspace .metric-top{gap:8px;align-items:flex-start}
+#access-workspace .metric .metric-top i{color:var(--apple-accent)!important;background:var(--apple-soft)!important;flex:none}
+#access-workspace :is(h1,h2,h3){overflow-wrap:anywhere}
+#access-workspace :is(.status,.tag,.pill,.badge,.legend span,.summary-strip span){border-color:transparent!important;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#access-workspace .room-grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#access-workspace .room-top{flex-wrap:wrap;gap:7px}
+#access-workspace :is(.room-card small,.condition-text,.room-type){font-size:.8rem;line-height:1.4;overflow-wrap:anywhere}
+#access-workspace :is(.chart-row,.chart-label,.apple-chart-value){min-width:0;max-width:100%;gap:8px}
+#access-workspace .apple-chart-value span{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+#access-workspace .apple-chart-value svg{flex:1 1 64px;min-width:24px}
+#access-workspace .apple-chart-value strong{flex:none;font-variant-numeric:tabular-nums}
+#access-workspace .apple-chart-tools{gap:6px;flex-wrap:wrap}
+#access-workspace .apple-chart-tools>*{min-height:44px;max-width:100%;white-space:normal}
+#access-workspace .apple-chart-filter{margin-bottom:10px}
+#access-workspace .apple-table-tools{align-items:center;gap:8px;max-width:100%}
+#access-workspace .apple-table-tools>*{max-width:100%;min-width:0}
+#access-workspace .apple-table-tools input[type=search]{flex:1 1 180px;min-width:0}
+#access-workspace .apple-column-list{width:min(240px,calc(100vw - 28px));min-width:0;max-width:calc(100vw - 28px);border-radius:12px;box-shadow:var(--apple-shadow);padding:12px}
+#access-workspace .apple-column-list label{display:flex;gap:8px;align-items:center;min-height:32px;overflow-wrap:anywhere}
+#access-workspace .apple-column-list input{width:18px!important;height:18px!important;min-height:0!important;flex:none;margin:0}
+#access-workspace .apple-sort{white-space:normal;line-height:1.25}
+#access-workspace .apple-table td :is(strong,span){white-space:normal;overflow-wrap:anywhere}
+#access-workspace .apple-table td{overflow-wrap:anywhere;line-height:1.45}
+#access-workspace .table-wrap{overscroll-behavior-inline:contain}
+#access-workspace :is(.filterbar,.header-actions,.apple-tools,.walkthrough-launch,.report-filter,.section-heading,.section-head){gap:8px;min-width:0;flex-wrap:wrap}
+#access-workspace :is(.filterbar,.report-filter) label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#access-workspace :is(.filterbar,.report-filter) select{min-width:0;max-width:100%}
+#access-workspace :is(.topbar,.apple-topbar) button{white-space:normal;min-height:44px;min-width:44px;max-width:100%}
+#access-workspace :is(.topbar,.apple-topbar) .apple-tools button.secondary{border-color:transparent!important}
+#site-tour-open,#walkthrough-open{background:var(--apple-soft)!important;color:var(--apple-text)!important;border-color:transparent!important;min-height:44px}
+#access-workspace :is(.btn-ghost,.action-button,.secondary){background:var(--apple-soft)!important;border-color:transparent!important}
+#access-workspace :is(.btn-ghost,.action-button,.secondary):hover{filter:brightness(.96)}
+/* Dialogs use the same surface and focus vocabulary as the main workspace. */
+:root :is(.wf-dialog,.wf-launch,.wf-mount),:root[data-theme=dark] :is(.wf-dialog,.wf-launch,.wf-mount){--wf-surface:var(--apple-surface);--wf-bg:var(--apple-bg);--wf-text:var(--apple-text);--wf-muted:var(--apple-muted);--wf-line:var(--apple-border);--wf-accent:var(--apple-accent);--wf-focus:var(--apple-accent)}
+.wf-dialog :is(.wf-form,.wf-list li){border-color:transparent;background:var(--apple-surface);box-shadow:var(--apple-shadow)}
+.wf-dialog .wf-list li>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.wf-dialog .wf-tabs button{white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
+.wf-dialog .wf-actions{max-width:100%}
+.apple-detail,.apple-popup,.site-tour,#walkthrough-dialog{overflow:auto;overflow-wrap:anywhere}
+.site-tour :is(button,h2),#walkthrough-dialog :is(button,h2){max-width:100%;overflow-wrap:anywhere}
+#walkthrough-dialog .walkthrough-controls,.site-tour .site-tour-actions{gap:6px;flex-wrap:wrap}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--apple-accent)!important;outline-offset:3px}
+@media(max-width:900px){
+  .access-home{justify-content:flex-start}
+  .access-intro{border-radius:22px 22px 0 0!important;min-height:0}
+  .access-card{border-radius:0 0 22px 22px!important}
+}
+@media(max-width:767px){
+  .access-home{padding:12px;min-height:100dvh}
+  .access-brand{padding-bottom:4px;margin:0}
+  .access-grid{padding-top:10px}
+  .access-intro,.access-card{padding:20px!important}
+  .access-intro h1{font-size:2rem;margin:.3rem 0 .55rem}
+  .access-intro p{margin:.45rem 0}
+  .access-intro ul{margin:.65rem 0;line-height:1.45}
+  .access-intro .access-steps{display:flex;gap:4px;flex-wrap:wrap}
+  .access-intro .access-steps>*{flex:1 1 auto;min-height:0;padding:6px;font-size:.7rem}
+  .access-card .motion-account{margin-block:12px}
+  #access-workspace :is(.topbar,.apple-topbar){position:static;gap:10px}
+  #access-workspace .apple-table-tools details{flex:1 1 auto}
+  #access-workspace .apple-column-list{position:static;width:100%;max-width:100%;margin-top:6px;box-shadow:none}
+  #access-workspace .apple-table tr{background:var(--apple-surface)!important;border-color:transparent!important;box-shadow:var(--apple-shadow);overflow:visible}
+  #access-workspace .apple-table td{grid-template-columns:minmax(76px,.8fr) minmax(0,1.2fr);gap:8px}
+  #access-workspace .apple-table td[colspan]{display:block}
+  #access-workspace .apple-table td :is(button,a){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  #access-workspace .table-wrap:not(:has(.apple-table)){overflow-x:auto!important}
+  #access-workspace .apple-chart-value{display:grid;grid-template-columns:minmax(70px,1fr) minmax(36px,1fr) max-content;gap:7px}
+  #access-workspace .apple-chart-value svg{width:100%;max-width:100%;min-width:0}
+  #access-workspace .room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #access-workspace .room-top{align-items:flex-start}
+  #access-workspace :is(.workflow-grid,.workflow-nav){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #access-workspace :is(.filterbar,.report-filter) label{flex:1 1 140px}
+  #access-workspace .apple-bottom a,#access-workspace .apple-bottom button{overflow:visible;white-space:normal;overflow-wrap:anywhere;font-size:.68rem;min-width:0;width:100%}
+  .site-tour,#walkthrough-dialog{bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;max-height:min(42dvh,320px)!important}
+  .site-tour-active main,.guided-tour-active main{padding-bottom:calc(44dvh + 76px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
