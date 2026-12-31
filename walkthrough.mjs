@@ -10,7 +10,7 @@ export const STEPS=[
 {title:"Plan a study date",body:"Click the outlined First study date field and choose a date. Then set a recurring interval and save the sample plan when you wish.",route:"#study",selector:"#study-date"},
 {title:"Schedule support",body:"Open the outlined Appointment type selector, select a date and time, then submit the local appointment only if desired.",route:"#appointment",selector:"#appointment-type"},
 {title:"Find enrollment records",body:"Click the outlined Search enrollments field and enter a sample learner or course name. The matching records appear below.",route:"#registry-heading",selector:"#filter"},
-{title:"Export local learning records",body:"Click the outlined Export button to download local report data. Select Finish to close the guide; you can replay it from Quick guide anytime.",route:"#reports",selector:"#export"}
+{title:"Reports & exports",body:"Choose the outlined Report type, then Status and From/To dates when available. Enrollment records have no dates. Use Export filtered CSV or Print / Save as PDF for matching rows. Reset filters clears the choices.",route:"#reports",selector:".report-kit select"}
 ];
 /** Action-aware navigation only; user remains in control of every workflow. */
 export function initWalkthrough(doc=document,store=globalThis.localStorage,win=globalThis){
