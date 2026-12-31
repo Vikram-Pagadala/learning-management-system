@@ -116,3 +116,14 @@
  body.apple-payroll .topbar .crumb{display:none!important}
  body.apple-payroll .topbar{height:auto;min-height:48px}
 }
+
+/* Put appearance within the login panel; keep white hero actions readable in both themes. */
+@media screen{
+#access-home .access-card .dentora-login-appearance{display:grid;gap:6px;margin:14px 0 0;color:var(--d-text)!important;font-weight:650;font-size:.85rem}
+#access-home .access-card .apple-home-theme{position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;margin:0!important;border-radius:12px!important}
+#access-workspace .hero :is(.btn,.action){background:#fff!important;color:#193745!important;border-color:transparent!important}
+#access-workspace .hero>div:first-child{flex:1 1 auto;max-width:650px;min-width:0}
+#access-workspace .hero .dentora-hero-mark{display:block;width:clamp(70px,9vw,110px);height:auto;flex:none;border-radius:18px;align-self:center}
+#access-workspace .hero img.hero-art{display:block!important;width:clamp(120px,23vw,305px);height:auto;max-width:35%;flex:none}
+@media(max-width:767px){#access-workspace .hero .dentora-hero-mark{width:54px;max-width:20%}#access-workspace .hero img.hero-art{display:none!important}}
+}
