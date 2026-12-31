@@ -136,3 +136,20 @@ test('appointment plan is local, validates date and blocks overlap',()=>{
  assert.equal(validDate('2028-02-29'),true);assert.equal(validDate('2027-02-29'),false);
  assert.deepEqual(remove(rows,a.date,a.time),[b]);
 });
+
+
+test('sample login fills without submitting and confirms only validated workspace opening',()=>{
+ const {readFileSync}=require('node:fs'),{runInNewContext}=require('node:vm'),path=require('node:path');
+ const html=readFileSync(path.join(__dirname,'index.html'),'utf8'),nodes=new Map(), mem=new Map(),signals=[];
+ class Element{constructor(){this.events={};this.value='';this.type='password';this.hidden=true;this.textContent='';}addEventListener(k,f){this.events[k]=f}focus(){}reset(){}setAttribute(k,v){this[k]=v}}
+ for(const m of html.matchAll(/id="([^"]+)"/g))nodes.set(m[1],new Element());
+ const el=id=>nodes.get(id),doc={body:{dataset:{access:'locked'}},getElementById:el};
+ runInNewContext(readFileSync(path.join(__dirname,'access.js'),'utf8'),{document:doc,sessionStorage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)},window:{dispatchEvent(){},scrollTo(){}},Event:class{},PortfolioMotion:{feedback:(node,kind)=>signals.push(kind),reset(){}}});
+ assert.match(html,/Open sample workspace →/);
+ assert.match(html,/<div class="motion-account"><strong>Shared sample account<\/strong><code>admin@coursenest\.com<\/code><code>Admin#9999<\/code><button type="button" class="access-fill" id="access-fill">Fill account details<\/button><\/div>/);
+ el('access-password-toggle').events.click();assert.equal(el('access-password').type,'text');assert.equal(el('access-password-toggle')['aria-label'],'Hide password');
+ el('access-fill').events.click();assert.equal(doc.body.dataset.access,'locked');assert.equal(el('access-email').value,'admin@coursenest.com');assert.equal(el('access-password').value,'Admin#9999');assert.equal(el('access-password').type,'password');
+ el('access-password').value='invalid';el('access-form').events.submit({preventDefault(){}});assert.equal(doc.body.dataset.access,'locked');assert.equal(signals.at(-1),'error');assert.equal(el('access-success').hidden,true);
+ el('access-fill').events.click();el('access-form').events.submit({preventDefault(){}});assert.equal(doc.body.dataset.access,'open');assert.equal(signals.at(-1),'success');assert.equal(el('access-success').textContent,'Sample workspace opened');assert.equal(el('access-password').value,'');
+ el('access-logout').events.click();assert.equal(doc.body.dataset.access,'locked');assert.equal(el('access-success').hidden,true);assert.equal(el('access-password').type,'password');assert.equal(mem.size,0);
+});
