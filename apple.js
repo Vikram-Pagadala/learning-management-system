@@ -15,7 +15,7 @@ const settings=dialog('Workspace settings'), search=dialog('Search workspace'), 
 const applyMode=mode=>{window.appleAppearance.set(mode);document.querySelectorAll('.apple-appearance').forEach(s=>s.value=mode)};
 function selector(){const s=make('select',null,'apple-appearance');s.setAttribute('aria-label','Appearance');['system','light','dark'].forEach(v=>{const o=make('option',v[0].toUpperCase()+v.slice(1));o.value=v;s.append(o)});s.value=window.appleAppearance.get();s.addEventListener('change',()=>applyMode(s.value));return s}
 const settingLabel=make('label','Appearance');settingLabel.append(selector());settings.append(settingLabel,make('p','Appearance and preferences are stored in this browser.'));
-const home=document.querySelector('.access-home');const ht=selector();ht.classList.add('apple-home-theme');home.append(ht);
+const home=document.querySelector('.access-home');const ht=selector();ht.classList.add('apple-home-theme');const homeLabel=make('label','Appearance','dentora-login-appearance');homeLabel.append(ht);(home.querySelector('.access-card')||home).append(homeLabel);
 const destinations=learning?[
 ['Overview','#overview-heading','▦'],['Courses','#catalog-heading','▤'],['Learners','#directory','◉'],['Enroll','#enrollment','⊕'],['Progress','#progress-heading','◷'],['Knowledge checks','#quiz','◇'],['Results','#results','▥'],['Study plans','#study','▣'],['Registry','#registry-heading','▤'],['Reports','#reports','▥'],['Appointments','#appointment','◷']
 ]:Array.from(root.querySelectorAll('.sidebar .nav-link')).map(l=>[l.textContent.trim().replace(/^[^A-Za-z]+/,''),l.getAttribute('href'),l.querySelector('span')?.textContent||'▦']);
