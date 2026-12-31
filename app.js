@@ -144,7 +144,7 @@ function renderReports(){
   if(!events.length)emptyRow(history,4,'No new activity recorded yet.');
   events.forEach(h=>{const row=make('tr');row.append(make('td',h.at),make('td',learner(h.learnerId).name+' / '+course(h.courseId).title),make('td',h.kind),make('td',h.detail));history.append(row);});
 }
-function render(){renderMetrics();renderInsights();renderLessons();renderRegistry();renderQuiz();renderPlans();renderReports();}
+function render(){renderMetrics();renderInsights();renderLessons();renderRegistry();renderQuiz();renderPlans();renderReports();globalThis.PortfolioReports?.refresh();}
 $('enroll-form').addEventListener('submit',e=>{
   e.preventDefault();
   const learnerId=$('new-learner').value,courseId=$('new-course').value;
@@ -165,3 +165,13 @@ $('plan-form').addEventListener('submit',event=>{event.preventDefault();const e=
 $('export').addEventListener('click',()=>{const blob=new Blob([lms.csv(state,$('filter').value)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=make('a');a.href=url;a.download='coursenest-progress.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);notice('Filtered synthetic report exported.');});
 renderStaticLists();
 render();
+
+function buildPortfolioReports(){
+ const label=e=>lms.courses.find(c=>c.id===e.courseId)?.title||'Unknown course';
+ return [
+ {id:'enrollments',title:'Enrollment progress',dated:false,note:'Enrollment records do not store enrollment dates. Date filters are unavailable; use status to view current progress.',headers:['Learner ID','Course','Status','Lessons completed','Lessons assigned','Progress (%)'],rows:state.enrollments.map(e=>{const p=lms.progress(e),status=p===100?'Completed':p===0?'Not started':'In progress';return {status,cells:[e.learnerId,label(e),status,e.completed.length,lms.courses.find(c=>c.id===e.courseId).lessons.length,p]}}),totals:r=>[['Lessons completed',globalThis.PortfolioReports.sum(r,3)],['Lessons assigned',globalThis.PortfolioReports.sum(r,4)]]},
+ {id:'activity',title:'Learning activity',dated:true,note:'Filters recorded UTC activity dates, inclusive. Existing local history only; no user names, quiz answers or free-form details are exported.',headers:['Timestamp (UTC)','Learner ID','Course','Activity'],rows:state.history.map(e=>({start:e.at.slice(0,10),end:e.at.slice(0,10),status:e.kind,cells:[e.at,e.learnerId,label(e),e.kind]}))},
+ {id:'plans',title:'Study plans',dated:true,note:'Filters the next scheduled study date, inclusive. Plans represent future schedules, not actual attendance.',headers:['Next study date','Learner ID','Course','Interval (days)','Status'],rows:state.plans.map(e=>({start:e.next,end:e.next,status:'Scheduled',cells:[e.next,e.learnerId,label(e),e.interval,'Scheduled']}))}
+ ];
+}
+window.addEventListener?.('load',()=>globalThis.PortfolioReports?.mount(document.getElementById('reports'),'CourseNest',buildPortfolioReports),{once:true});
